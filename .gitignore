@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/
+cache/
+output/
+extension/config.json
+*.log
