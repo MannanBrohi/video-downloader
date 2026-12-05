@@ -386,6 +386,11 @@ sys.exit(0 if ok else 1)
     $setup = Join-Path $out 'VideoDownloader-Setup.exe'
     if (-not (Test-Path $setup)) { throw 'Installer was not created.' }
     Say ("      OK  ({0}, {1:N0} MB)" -f $setup, ((Get-Item $setup).Length / 1MB)) 'Green'
+    # keep the version number (and the GitHub address) next to the installer for publish.bat
+    Set-Content -Path (Join-Path $out 'version.txt') -Value $version -Encoding ASCII -NoNewline
+    $repoFile = Join-Path $stage 'assets\update_repo.txt'
+    if (Test-Path $repoFile) { Copy-Item $repoFile (Join-Path $out 'update_repo.txt') -Force }
+    else { Remove-Item (Join-Path $out 'update_repo.txt') -Force -ErrorAction SilentlyContinue }
 
     # ------------------------------------------------------------------ 6. replace old app with new
     Step '[6/6] Installing (the old version is removed automatically)'

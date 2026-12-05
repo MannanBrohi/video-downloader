@@ -46,7 +46,7 @@ if not exist "%SETUP%" (
   exit /b 1
 )
 set "BUILTREPO="
-if exist "build\stage\assets\update_repo.txt" set /p BUILTREPO=<"build\stage\assets\update_repo.txt"
+if exist "output\update_repo.txt" set /p BUILTREPO=<"output\update_repo.txt"
 if /i not "%BUILTREPO%"=="%GHUSER%/%REPO%" set "NEWREPO=1"
 
 :source
@@ -78,12 +78,14 @@ gh api "repos/%GHUSER%/%REPO%" -X PATCH -f "homepage=https://%GHUSER%.github.io/
 
 rem ---- publish the app version as a GitHub Release (the Download buttons and the in-app updater use it)
 set "VER="
-if exist "build\stage\version.txt" set /p VER=<"build\stage\version.txt"
+if exist "output\version.txt" set /p VER=<"output\version.txt"
+rem older builds did not save version.txt: read it from the installer itself
+if "%VER%"=="" for /f "delims=" %%v in ('powershell -NoProfile -Command "$i=Get-Item -LiteralPath $env:SETUP; $v=$i.VersionInfo.ProductVersion; if (-not $v -or $v -match '^0[.0]*$') { $v=$i.LastWriteTime.ToString('yyyy.M.d.HHmm') }; $v.Trim()"') do set "VER=%%v"
 if "%VER%"=="" (echo  No version number found - skipping the release.& goto done)
 gh release view "v%VER%" >nul 2>nul
 if not errorlevel 1 (echo  Version %VER% is already published.& goto done)
 echo  Publishing app version %VER% ...
-gh release create "v%VER%" "%SETUP%" --title "Video Downloader %VER%" --latest --notes "Download **VideoDownloader-Setup.exe** below and run it. Installed copies offer this update by themselves (Settings > Advanced > Check for app update)." || (pause & exit /b 1)
+gh release create "v%VER%" "%SETUP%#VideoDownloader-Setup.exe" --title "Video Downloader %VER%" --latest --notes "Download **VideoDownloader-Setup.exe** below and run it. Installed copies offer this update by themselves (Settings > Advanced > Check for app update)." || (pause & exit /b 1)
 
 :done
 if "%NEWREPO%"=="1" (
