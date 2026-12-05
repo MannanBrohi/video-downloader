@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Downloader for Windows</title>
+<meta name="description" content="A fast Windows app for downloading videos and audio up to 8K, with a built-in browser, browser extension, Premiere-ready files and five themes.">
+<link rel="icon" href="img/logo.png">
+<style>
+  :root {
+    --bg: #070910; --text: #f4f6fb; --muted: #a2abbd; --accent: #0a84ff; --accent2: #5e5cE6;
+    --glass: rgba(255,255,255,.06); --edge: rgba(255,255,255,.16); --font: "Segoe UI Variable Text", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .blobs i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: drift 22s ease-in-out infinite alternate; }
+  .blobs i:nth-child(1) { width: 620px; height: 620px; left: -160px; top: -120px; background: #0a84ff; }
+  .blobs i:nth-child(2) { width: 520px; height: 520px; right: -140px; top: 220px; background: #bf5af2; animation-delay: -6s; }
+  .blobs i:nth-child(3) { width: 460px; height: 460px; left: 30%; top: 900px; background: #30d158; opacity: .28; animation-delay: -11s; }
+  @keyframes drift { to { transform: translate(60px, 40px) scale(1.12); } }
+  .glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 26px;
+           box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 20px 60px rgba(0,0,0,.35);
+           backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 14px; z-index: 5; margin: 14px auto 0; max-width: 1160px; padding: 10px 14px 10px 18px;
+        display: flex; align-items: center; gap: 18px; border-radius: 999px; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; margin-right: auto; }
+  nav .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  nav a.l { color: var(--muted); text-decoration: none; font-size: 14.5px; } nav a.l:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 650;
+         text-decoration: none; border: 0; cursor: pointer; transition: transform .15s, filter .15s; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .primary { background: var(--accent); color: #fff; box-shadow: 0 10px 30px rgba(10,132,255,.45), inset 0 1px 0 rgba(255,255,255,.4); }
+  .ghost { background: rgba(255,255,255,.08); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+  nav .btn { height: 38px; padding: 0 16px; font-size: 14px; }
+  header { text-align: center; padding: 90px 0 40px; }
+  header img.logo { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 16px 50px rgba(10,132,255,.5); }
+  h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.05; letter-spacing: -.02em; margin: 22px 0 14px; }
+  h1 span { background: linear-gradient(90deg, #64b5ff, #bf5af2, #ff7ab6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 19px; max-width: 680px; margin: 0 auto 30px; }
+  .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .shot { margin: 56px auto 0; padding: 10px; max-width: 1080px; }
+  .shot img { display: block; width: 100%; border-radius: 18px; }
+  section { padding: 80px 0 10px; }
+  h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.01em; margin: 0 0 10px; text-align: center; }
+  .sub { color: var(--muted); text-align: center; max-width: 640px; margin: 0 auto 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .card { padding: 24px; }
+  .card .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px;
+              background: linear-gradient(135deg, rgba(10,132,255,.35), rgba(191,90,242,.35)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+  .card h3 { margin: 14px 0 6px; font-size: 17.5px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; margin-top: 40px; }
+  .feature.rev { grid-template-columns: 1.25fr 1fr; }
+  .feature.rev .txt { order: 2; }
+  .feature .txt h3 { font-size: 28px; margin: 0 0 10px; letter-spacing: -.01em; }
+  .feature .txt p { color: var(--muted); margin: 0 0 12px; }
+  .feature .pic { padding: 8px; } .feature .pic img { display: block; width: 100%; border-radius: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chips span { padding: 6px 13px; border-radius: 999px; font-size: 13.5px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--edge); }
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .steps .card { position: relative; padding-top: 58px; }
+  .steps .card::before { counter-increment: s; content: counter(s); position: absolute; top: 20px; left: 24px; width: 30px; height: 30px; border-radius: 50%;
+                         display: grid; place-items: center; font-weight: 700; background: var(--accent); }
+  code { background: rgba(255,255,255,.1); padding: 2px 7px; border-radius: 6px; font-family: "Cascadia Code", Consolas, monospace; font-size: .92em; }
+  details { padding: 18px 22px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 650; list-style: none; } summary::after { content: "+"; float: right; color: var(--muted); }
+  details[open] summary::after { content: "–"; } details p { color: var(--muted); margin: 10px 0 0; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 70px 0 50px; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (max-width: 820px) { .feature, .feature.rev { grid-template-columns: 1fr; } .feature.rev .txt { order: 0; } nav a.l { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .blobs i { animation: none; } .reveal { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+
+<nav class="glass">
+  <a class="brand" href="#"><img src="img/logo.png" alt="">Video Downloader</a>
+  <a class="l" href="#features">Features</a>
+  <a class="l" href="#browser">Browser</a>
+  <a class="l" href="#install">Install</a>
+  <a class="l" href="#faq">FAQ</a>
+  <a class="btn ghost repo-link" href="#">GitHub</a>
+  <a class="btn primary dl-link" href="#">Download</a>
+</nav>
+
+<header class="wrap">
+  <img class="logo" src="img/logo.png" alt="Video Downloader">
+  <h1>Download any video.<br><span>Beautifully.</span></h1>
+  <p class="lead">A fast Windows app for videos and audio up to 8K. Built-in browser, a browser extension, Premiere-ready files and five themes, including Liquid Glass.</p>
+  <div class="ctas">
+    <a class="btn primary dl-link" href="#">⬇&nbsp; Download for Windows</a>
+    <a class="btn ghost" href="#install">How to install</a>
+  </div>
+  <p class="note"><span id="ver">Free</span> · Windows 10 and 11 · Powered by yt-dlp</p>
+  <div class="shot glass reveal"><img src="img/app.jpg" alt="Video Downloader main window"></div>
+</header>
+
+<section id="features" class="wrap">
+  <h2 class="reveal">Everything in one place</h2>
+  <p class="sub reveal">Paste a link, pick a quality, done. Or browse, hover and click.</p>
+  <div class="grid">
+    <div class="card glass reveal"><div class="ic">⚡</div><h3>Fast</h3><p>Split, multi-connection downloads with live speed, ETA and a speed graph.</p></div>
+    <div class="card glass reveal"><div class="ic">🎬</div><h3>Up to 8K</h3><p>MP4 or MKV video, or MP3, M4A, WAV and FLAC audio. Clips with a start and end time.</p></div>
+    <div class="card glass reveal"><div class="ic">🎞️</div><h3>Premiere ready</h3><p>H.264, HEVC or ProRes that opens in every Premiere version, plus proxy files.</p></div>
+    <div class="card glass reveal"><div class="ic">📋</div><h3>Your queue, your way</h3><p>Several at once. Start automatically, or hold them and press Start queue.</p></div>
+    <div class="card glass reveal"><div class="ic">🧭</div><h3>Built-in browser</h3><p>Browse any site inside the app and download with one hover and click.</p></div>
+    <div class="card glass reveal"><div class="ic">🧩</div><h3>Browser extension</h3><p>Same button in Chrome, Edge and Brave. Opens the app by itself when it's closed.</p></div>
+    <div class="card glass reveal"><div class="ic">✅</div><h3>Selection mode</h3><p>Pick many videos from a playlist, set options once, add them all.</p></div>
+    <div class="card glass reveal"><div class="ic">🎨</div><h3>Five themes</h3><p>Liquid Glass, Classic, Windows 11, Retro and Cyber, light and dark.</p></div>
+  </div>
+</section>
+
+<section id="browser" class="wrap">
+  <h2 class="reveal">Hover. Click. Pick. Queued.</h2>
+  <p class="sub reveal">On any video or video link a small download button appears. Choose how the picker looks.</p>
+  <div class="feature reveal">
+    <div class="txt">
+      <h3>Five picker styles</h3>
+      <p>Pick the type, quality, format and extras. Qualities a video doesn't have are crossed out before you choose.</p>
+      <div class="chips"><span>Ring</span><span>Bottom sheet</span><span>Fan arc</span><span>Dock bar</span><span>Popover card</span></div>
+    </div>
+    <div class="pic glass"><img src="img/picker-styles.jpg" alt="The five picker styles"></div>
+  </div>
+  <div class="feature rev reveal">
+    <div class="txt">
+      <h3>Whole playlists, your way</h3>
+      <p>Press <b>Start a selection</b> next to a playlist's menu. Add the videos you want to a floating list, set the options once, and send them all to the queue.</p>
+      <div class="chips"><span>Select all on page</span><span>One set of options</span><span>Add N to queue</span></div>
+    </div>
+    <div class="pic glass"><img src="img/selection.jpg" alt="Selection mode on a playlist"></div>
+  </div>
+  <div class="feature reveal">
+    <div class="txt">
+      <h3>Looks the way you like</h3>
+      <p>Liquid Glass with a live, blurred desktop behind the window, the original Classic look, Windows 11, Retro or Cyber. Each in light and dark.</p>
+    </div>
+    <div class="pic glass"><img src="img/themes.jpg" alt="App themes"></div>
+  </div>
+</section>
+
+<section id="install" class="wrap">
+  <h2 class="reveal">Install in two steps</h2>
+  <p class="sub reveal">One script sets up everything the app needs.</p>
+  <div class="steps">
+    <div class="card glass reveal"><h3>Download</h3><p>Get <a class="dl-link" href="#">VideoDownloader-Setup.exe</a>, the latest app version.</p></div>
+    <div class="card glass reveal"><h3>Run it</h3><p>Everything the app needs is inside. It adds a Start-menu shortcut, and it updates itself when a new version comes out.</p></div>
+    <div class="card glass reveal"><h3>Optional: extension</h3><p>Settings → Browser → Open folder. In your browser's extensions page turn on Developer mode and Load unpacked.</p></div>
+  </div>
+</section>
+
+<section id="faq" class="wrap" style="max-width:820px">
+  <h2 class="reveal">Questions</h2>
+  <p class="sub reveal"></p>
+  <details class="glass reveal"><summary>Which sites work?</summary><p>Everything yt-dlp supports: YouTube, Vimeo, TikTok, Instagram, X, Facebook, Twitch, Reddit and many more.</p></details>
+  <details class="glass reveal"><summary>How do I update?</summary><p>The app tells you when a new version is out and installs it for you (Settings → Advanced → Check for app update). Your settings and unfinished queue are kept.</p></details>
+  <details class="glass reveal"><summary>Can I build it myself?</summary><p>Yes. Download the <a class="src-link" href="#">source code</a> and double-click <code>command.bat</code>.</p></details>
+  <details class="glass reveal"><summary>Does the extension need the app open?</summary><p>No. Adding a video opens the app in the tray. The first time, the browser asks to open Video Downloader; tick Always allow.</p></details>
+  <details class="glass reveal"><summary>I prefer a solid window.</summary><p>Settings → General → Window glass → Off. Or pick the Classic theme.</p></details>
+  <details class="glass reveal"><summary>Is it allowed?</summary><p>Only download videos you own or have permission to save, and follow the terms of the sites you use.</p></details>
+</section>
+
+<footer class="wrap">
+  <p>Built on yt-dlp, FFmpeg, CustomTkinter and pywebview.</p>
+  <p><a class="repo-link" href="#">View on GitHub</a></p>
+</footer>
+
+<script>
+  // Works out the repository from the GitHub Pages address (owner.github.io/repo/), so no links need editing.
+  (function () {
+    var owner = location.hostname.split(".")[0];
+    var repo = location.pathname.split("/").filter(Boolean)[0] || "";
+    var base = /github\.io$/.test(location.hostname) && repo ? "https://github.com/" + owner + "/" + repo : null;
+    document.querySelectorAll(".dl-link").forEach(function (a) { a.href = base ? base + "/releases/latest/download/VideoDownloader-Setup.exe" : "#install"; });
+    document.querySelectorAll(".src-link").forEach(function (a) { a.href = base ? base + "/archive/refs/heads/main.zip" : "#"; });
+    if (base) {  // show the latest version number and size next to the Download button
+      fetch("https://api.github.com/repos/" + owner + "/" + repo + "/releases/latest").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j) return;
+        var a = (j.assets || []).filter(function (x) { return /setup\.exe$/i.test(x.name); })[0];
+        document.getElementById("ver").textContent = "Version " + String(j.tag_name || "").replace(/^v/, "") + (a ? " · " + Math.round(a.size / 1048576) + " MB" : "");
+      }).catch(function () {});
+    }
+    document.querySelectorAll(".repo-link").forEach(function (a) { a.href = base || "#"; });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .12 });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>

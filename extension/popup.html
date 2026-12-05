@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  :root { color-scheme: light dark; --bg:#f4f6fa; --card:#fff; --fg:#0b0d12; --muted:#5a6474; --field:#edf1f7; --accent:#007aff; --good:#28b04c; --bad:#f0352b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0a0d13; --card:#161a23; --fg:#f5f7fb; --muted:#9ba5b6; --field:#212734; --accent:#0a84ff; --good:#30d158; --bad:#ff453a; } }
+  body { width: 330px; margin: 0; padding: 14px; background: var(--bg); color: var(--fg); font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .card { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 4px 18px rgba(0,0,0,.08); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  h1 { font-size: 15px; margin: 0; flex: 1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); flex: none; }
+  .dot.ok { background: var(--good); } .dot.wait { background: #ff9f0a; }
+  #conn { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .title { margin: 12px 0 2px; font-weight: 600; word-break: break-word; max-height: 3.6em; overflow: hidden; }
+  .muted { color: var(--muted); font-size: 12px; }
+  button { width: 100%; margin-top: 8px; padding: 10px; border: 0; border-radius: 999px; font: 600 13.5px "Segoe UI", system-ui; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .primary { background: var(--accent); color: #fff; } .secondary { background: var(--field); color: var(--fg); }
+  #connect { width: auto; margin: 0; padding: 7px 16px; }
+  .two { display: flex; gap: 8px; } .two button { flex: 1; }
+  #status { margin-top: 10px; min-height: 18px; font-size: 12.5px; } .ok { color: var(--good); } .bad { color: var(--bad); }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--field); color: var(--fg); }
+</style></head>
+<body>
+  <div class="card">
+    <div class="row"><span class="dot" id="dot"></span><h1>Video Downloader</h1><button class="primary" id="connect">Connect</button></div>
+    <div id="conn">Checking...</div>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="title" id="title">...</div><div class="muted" id="url"></div>
+    <button class="primary" id="pick">Choose quality and options...</button>
+    <button class="secondary" id="select">Select videos on this page</button>
+    <div class="two"><button class="secondary" id="video">Video now</button><button class="secondary" id="audio">Audio now</button></div>
+    <div id="status"></div>
+  </div>
+  <details><summary>Connection (normally not needed)</summary>
+    <input id="port" placeholder="Port (default 38551)"><input id="token" placeholder="Token (optional)">
+    <button class="secondary" id="save">Save</button></details>
+  <script src="common.js"></script><script src="popup.js"></script>
+</body></html>
