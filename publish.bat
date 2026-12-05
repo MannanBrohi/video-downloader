@@ -51,24 +51,25 @@ if /i not "%BUILTREPO%"=="%GHUSER%/%REPO%" set "NEWREPO=1"
 
 :source
 if not exist ".git" git init -b main >nul
+git config core.autocrlf false
+git config core.safecrlf false
 git config user.name  >nul 2>nul || git config user.name "%GHUSER%"
 git config user.email >nul 2>nul || git config user.email "%GHUSER%@users.noreply.github.com"
 gh auth setup-git >nul 2>nul
 git add -A
 git commit -m "Update Video Downloader" >nul 2>nul
 
-git remote get-url origin >nul 2>nul
-if not errorlevel 1 goto push
+rem ---- make sure the repository exists on GitHub (it is created again if it was deleted)
 gh repo view "%GHUSER%/%REPO%" >nul 2>nul
-if not errorlevel 1 goto addremote
+if not errorlevel 1 goto haverepo
 echo  Creating github.com/%GHUSER%/%REPO% ...
-gh repo create "%REPO%" --public --description "Fast Windows video downloader: built-in browser, browser extension, Premiere-ready files, five themes" --source . --remote origin --push || (pause & exit /b 1)
-goto pages
-:addremote
+gh repo create "%GHUSER%/%REPO%" --public --description "Fast Windows video downloader: built-in browser, browser extension, Premiere-ready files, five themes" || (pause & exit /b 1)
+rem a brand-new repository has no old releases, so the version can be published again
+:haverepo
+git remote remove origin >nul 2>nul
 git remote add origin "https://github.com/%GHUSER%/%REPO%.git"
-:push
 echo  Uploading the source code ...
-git push -u origin main || (pause & exit /b 1)
+git push -u origin main --force || (pause & exit /b 1)
 
 :pages
 echo  Turning on the website ...
